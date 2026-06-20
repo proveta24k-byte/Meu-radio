@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Meu Rádio 🎵</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#050505;display:flex;justify-content:center;align-items:flex-start;min-height:100vh;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;padding:0}
+  .pw{background:#0a0a0a;width:100%;max-width:480px;min-height:100vh;display:flex;flex-direction:column;align-items:center;color:#fff;overflow:hidden;margin:0 auto}
+  .topbar{width:100%;display:flex;justify-content:space-between;align-items:center;padding:14px 16px 8px}
+  .logo{font-size:14px;font-weight:600;color:#fff;letter-spacing:0.3px}
+  .genrebadge{font-size:11px;padding:4px 13px;border-radius:20px;border:1px solid rgba(255,255,255,0.15);color:#aaa;letter-spacing:0.5px;transition:all 0.3s}
+  .cats-wrap{width:100%;padding:6px 12px 10px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .cats-wrap::-webkit-scrollbar{height:2px}
+  .cats-wrap::-webkit-scrollbar-thumb{background:#222;border-radius:1px}
+  .cats{display:flex;gap:7px;width:max-content}
+  .cat-btn{background:rgba(255,255,255,0.06);border:0.5px solid rgba(255,255,255,0.12);color:#888;font-size:11px;padding:6px 13px;border-radius:20px;cursor:pointer;white-space:nowrap;transition:all 0.2s;display:flex;align-items:center;gap:5px;font-family:inherit}
+  .cat-btn:hover{background:rgba(255,255,255,0.1);color:#fff}
+  .cat-btn.active{color:#0a0a0a;border-color:transparent;font-weight:600}
+  .album-art{width:160px;height:160px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:8px 0 4px;border:3px solid rgba(255,255,255,0.07);flex-shrink:0;position:relative;transition:background 0.4s}
+  .album-art.spinning{animation:spin 8s linear infinite}
+  @keyframes spin{from{transform:rotate(0deg)}to{transform:rotate(360deg)}}
+  .album-art i{font-size:50px;color:rgba(255,255,255,0.2)}
+  .vhole{position:absolute;width:26px;height:26px;background:#0a0a0a;border-radius:50%;border:2px solid rgba(255,255,255,0.07)}
+  .tinfo{text-align:center;padding:8px 24px 0;width:100%}
+  .ttitle{font-size:16px;font-weight:600;color:#fff;margin-bottom:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .tartist{font-size:13px;color:#777}
+  .psec{width:100%;padding:10px 24px 0}
+  .pbar{width:100%;height:4px;background:rgba(255,255,255,0.1);border-radius:2px;cursor:pointer;margin-bottom:6px}
+  .pfill{height:100%;border-radius:2px;width:0%;transition:width 0.5s linear}
+  .trow{display:flex;justify-content:space-between;font-size:11px;color:#444}
+  .ctrls{display:flex;align-items:center;gap:24px;padding:10px 0 6px}
+  .cb{background:none;border:none;color:#888;cursor:pointer;font-size:20px;display:flex;align-items:center;justify-content:center;padding:7px;border-radius:50%;transition:color 0.2s,background 0.2s}
+  .cb:hover{color:#fff;background:rgba(255,255,255,0.08)}
+  .cb.pbtn{width:56px;height:56px;font-size:24px;border-radius:50%;border:none;color:#0a0a0a;transition:background 0.3s,filter 0.2s}
+  .cb.pbtn:hover{filter:brightness(0.88)}
+  .botbar{width:100%;padding:8px 16px 10px;display:flex;justify-content:center;align-items:center;border-top:0.5px solid rgba(255,255,255,0.06);gap:8px;flex-wrap:wrap}
+  .abt{background:rgba(255,255,255,0.05);border:0.5px solid rgba(255,255,255,0.1);color:#777;font-size:11px;padding:5px 12px;border-radius:20px;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.18s;white-space:nowrap;font-family:inherit}
+  .abt:hover{background:rgba(255,255,255,0.1);color:#fff}
+  .abt i{font-size:12px}
+  .plsec{width:100%;background:#0d0d0d;border-top:0.5px solid rgba(255,255,255,0.06);flex:1;overflow-y:auto}
+  .plsec::-webkit-scrollbar{width:3px}
+  .plsec::-webkit-scrollbar-thumb{background:#1e1e1e;border-radius:2px}
+  .plhead{padding:10px 16px 5px;font-size:10px;color:#333;letter-spacing:1px;text-transform:uppercase;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;background:#0d0d0d;z-index:1}
+  .plcnt{border-radius:10px;padding:2px 9px;font-size:10px;transition:all 0.3s}
+  .pli{padding:9px 16px;display:flex;align-items:center;gap:11px;cursor:pointer;border-bottom:0.5px solid rgba(255,255,255,0.03);transition:background 0.12s}
+  .pli:hover{background:rgba(255,255,255,0.04)}
+  .pli.active{background:rgba(255,255,255,0.05)}
+  .tnum{width:20px;font-size:11px;color:#2a2a2a;text-align:center;flex-shrink:0}
+  .tmeta{flex:1;min-width:0}
+  .tn{font-size:13px;color:#bbb;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color 0.2s}
+  .pli.active .tn{font-weight:600}
+  .ta{font-size:11px;color:#3a3a3a;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .td{font-size:11px;color:#2a2a2a;flex-shrink:0}
+  .shint{font-size:10px;color:#1e1e1e;text-align:center;padding:6px 0 10px;letter-spacing:0.3px}
+</style>
+</head>
+<body>
+<div class="pw">
+  <div class="topbar">
+    <span class="genrebadge" id="genrebadge">MPB / POP</span>
+    <span class="logo">🎵 MEU RÁDIO</span>
+  </div>
+
+  <div class="cats-wrap">
+    <div class="cats" id="catsRow"></div>
+  </div>
+
+  <div class="album-art" id="albumArt">
+    <i class="ti ti-music" id="genreIcon" aria-hidden="true"></i>
+    <div class="vhole"></div>
+  </div>
+
+  <div class="tinfo">
+    <div class="ttitle" id="trackTitle">Escolha uma categoria</div>
+    <div class="tartist" id="trackArtist">e aperte play</div>
+  </div>
+
+  <div class="psec">
+    <div class="pbar"><div class="pfill" id="progressFill"></div></div>
+    <div class="trow"><span id="currentTime">0:00</span><span id="totalTime">0:00</span></div>
+  </div>
+
+  <div class="ctrls">
+    <button class="cb" id="shuffleBtn" onclick="toggleShuffle()" title="Aleatório" aria-label="Aleatório"><i class="ti ti-arrows-shuffle" aria-hidden="true"></i></button>
+    <button class="cb" onclick="prevTrack()" aria-label="Anterior"><i class="ti ti-player-skip-back" aria-hidden="true"></i></button>
+    <button class="cb pbtn" id="playBtn" onclick="togglePlay()" aria-label="Play/Pause"><i class="ti ti-player-play" id="playIcon" aria-hidden="true"></i></button>
+    <button class="cb" onclick="nextTrack()" aria-label="Próxima"><i class="ti ti-player-skip-forward" aria-hidden="true"></i></button>
+    <button class="cb" id="repeatBtn" onclick="toggleRepeat()" title="Repetir" aria-label="Repetir"><i class="ti ti-repeat" aria-hidden="true"></i></button>
+  </div>
+
+  <div class="botbar">
+    <button class="abt" onclick="sharePlayer()"><i class="ti ti-share" aria-hidden="true"></i> Compartilhar</button>
+    <button class="abt" onclick="toggleFav()"><i class="ti ti-heart" id="favIcon" aria-hidden="true"></i> Favoritar</button>
+    <button class="abt" onclick="showInfo()"><i class="ti ti-info-circle" aria-hidden="true"></i> Sobre</button>
+  </div>
+
+  <div class="plsec">
+    <div class="plhead">Playlist <span class="plcnt" id="plcnt">0 músicas</span></div>
+    <div id="playlistBody"></div>
+  </div>
+
+  <div class="shint">👆 Toque na faixa para reproduzir</div>
+</div>
+
+<script>
+const cats = [
+  {
+    id:'mpb', label:'MPB / Pop', icon:'ti-music', color:'#a78bfa', bg:'#1a1a2e',
+    tracks:[
+      {title:'Como Nossos Pais', artist:'Elis Regina', duration:'4:10'},
+      {title:'Aquarela', artist:'Toquinho', duration:'3:55'},
+      {title:'Garota de Ipanema', artist:'Tom Jobim', duration:'3:30'},
+      {title:'O Leãozinho', artist:'Caetano Veloso', duration:'3:12'},
+      {title:'Ouviram do Ipiranga', artist:'Ivan Lins', duration:'4:02'},
+      {title:'Clube da Esquina', artist:'Milton Nascimento', duration:'4:45'},
+      {title:'Preciso Me Encontrar', artist:'Cartola', duration:'3:08'},
+      {title:'Construção', artist:'Chico Buarque', duration:'6:50'},
+      {title:'Cajuína', artist:'Caetano Veloso', duration:'3:40'},
+      {title:'Coração Vagabundo', artist:'Caetano Veloso', duration:'3:22'},
+    ]
+  },
+  {
+    id:'sert', label:'Sertanejo', icon:'ti-star', color:'#f5c842', bg:'#1a1200',
+    tracks:[
+      {title:'Última Saudade', artist:'Henrique & Juliano', duration:'2:30'},
+      {title:'Cheiro de Culpado', artist:'Júnior e Cézar', duration:'2:41'},
+      {title:'Ponto G', artist:'Felipe Araújo & Panda', duration:'2:43'},
+      {title:'Meu Silêncio', artist:'Matheus & Kauan', duration:'2:59'},
+      {title:'Peão Todo Tatuado', artist:'Jeninho & Mariana Fagundes', duration:'2:13'},
+      {title:'Saudade de Quem Eu Sou', artist:'Ana Castela', duration:'3:05'},
+      {title:'Ilusão de Ótica', artist:'Gustavo Mioto', duration:'3:18'},
+      {title:'Velhos Hábitos', artist:'Zé Neto & Cristiano', duration:'3:15'},
+      {title:'Feito à Mão', artist:'Jorge & Mateus', duration:'3:40'},
+      {title:'O Décimo', artist:'Gusttavo Lima', duration:'3:12'},
+    ]
+  },
+  {
+    id:'forro', label:'Forró', icon:'ti-guitar', color:'#fb923c', bg:'#1a0e00',
+    tracks:[
+      {title:'Xote das Meninas', artist:'Luiz Gonzaga', duration:'3:10'},
+      {title:'Asa Branca', artist:'Luiz Gonzaga', duration:'3:45'},
+      {title:'Eu Só Quero Um Xodó', artist:'Dominguinhos', duration:'3:20'},
+      {title:'Distância', artist:'Wesley Safadão', duration:'3:50'},
+      {title:'Camarote', artist:'Forró Pegado', duration:'3:05'},
+      {title:'Fui Fiel', artist:'Xand Avião', duration:'3:22'},
+      {title:'Não Me Deixe Só', artist:'Aviões do Forró', duration:'3:15'},
+      {title:'Mil Vezes', artist:'Flávio José', duration:'3:35'},
+      {title:'Lepo Lepo', artist:'Psirico', duration:'3:30'},
+      {title:'Bara Bara', artist:'Forró Real', duration:'3:00'},
+    ]
+  },
+  {
+    id:'samba', label:'Samba', icon:'ti-music', color:'#4ade80', bg:'#001a0a',
+    tracks:[
+      {title:'Aquele Abraço', artist:'Gilberto Gil', duration:'2:55'},
+      {title:'Deixa a Vida Me Levar', artist:'Zeca Pagodinho', duration:'3:40'},
+      {title:'Alguém Me Avisou', artist:'Dona Ivone Lara', duration:'3:15'},
+      {title:'Vai Vadiar', artist:'Arlindo Cruz', duration:'3:50'},
+      {title:'Não Deixa o Samba Morrer', artist:'Alcione', duration:'4:10'},
+      {title:'Com Que Roupa', artist:'Noel Rosa', duration:'2:30'},
+      {title:'Largado às Favas', artist:'Suel', duration:'3:20'},
+      {title:'Meu Erro', artist:'Péricles', duration:'3:55'},
+      {title:'Sorte Grande', artist:'Ivete Sangalo', duration:'3:45'},
+      {title:'Ainda Bem', artist:'Mart\'nália', duration:'3:30'},
+    ]
+  },
+  {
+    id:'brega', label:'Brega', icon:'ti-heart', color:'#f472b6', bg:'#1a0010',
+    tracks:[
+      {title:'Amor de Verdade', artist:'Calypso', duration:'3:20'},
+      {title:'Rebolation', artist:'Calcinha Preta', duration:'3:05'},
+      {title:'Meteoro', artist:'Banda Magníficos', duration:'3:40'},
+      {title:'Me Usa', artist:'Tayrone', duration:'3:10'},
+      {title:'Paradinha', artist:'Anitta', duration:'3:00'},
+      {title:'Brega Funk', artist:'Felipe Original', duration:'2:55'},
+      {title:'Duas de Baixo', artist:'Tarcísio do Acordeon', duration:'3:25'},
+      {title:'Solteiro Forçado', artist:'Xand Avião', duration:'3:18'},
+      {title:'Não Vai Embora', artist:'Jammil', duration:'3:35'},
+      {title:'Paredão', artist:'Márcia Fellipe', duration:'3:10'},
+    ]
+  },
+  {
+    id:'global', label:'Global Hits', icon:'ti-world', color:'#38bdf8', bg:'#001020',
+    tracks:[
+      {title:'Blinding Lights', artist:'The Weeknd', duration:'3:20'},
+      {title:'Shape of You', artist:'Ed Sheeran', duration:'3:53'},
+      {title:'Dance Monkey', artist:'Tones and I', duration:'3:29'},
+      {title:'Flowers', artist:'Miley Cyrus', duration:'3:20'},
+      {title:'As It Was', artist:'Harry Styles', duration:'2:37'},
+      {title:'Bad Guy', artist:'Billie Eilish', duration:'3:14'},
+      {title:'Unholy', artist:'Sam Smith & Kim Petras', duration:'2:36'},
+      {title:'Anti-Hero', artist:'Taylor Swift', duration:'3:20'},
+      {title:'Levitating', artist:'Dua Lipa', duration:'3:23'},
+      {title:'Stay', artist:'The Kid LAROI & Justin Bieber', duration:'2:21'},
+    ]
+  },
+  {
+    id:'moda', label:'Moda Top', icon:'ti-flame', color:'#e879f9', bg:'#150020',
+    tracks:[
+      {title:'Calma', artist:'Papatinho & Anitta', duration:'2:58'},
+      {title:'Tá OK', artist:'Bruno Martini & Zeeba', duration:'3:12'},
+      {title:'Vai Lá', artist:'Ludmilla', duration:'3:20'},
+      {title:'Quer Andar', artist:'Zé Neto & Cristiano', duration:'3:30'},
+      {title:'Bombástico', artist:'Pabllo Vittar', duration:'2:55'},
+      {title:'Faz Gostoso', artist:'Anitta & Madonna', duration:'2:48'},
+      {title:'Coração em Cheque', artist:'Marília Mendonça', duration:'3:40'},
+      {title:'Então Vai', artist:'Simone Mendes', duration:'3:15'},
+      {title:'Amor de Verão', artist:'IZA', duration:'3:22'},
+      {title:'Belo', artist:'Alok & Iza', duration:'3:05'},
+    ]
+  },
+  {
+    id:'crista', label:'Cristã Hits', icon:'ti-sun', color:'#fbbf24', bg:'#1a1500',
+    tracks:[
+      {title:'Oceans', artist:'Hillsong United', duration:'8:56'},
+      {title:'Reckless Love', artist:'Cory Asbury', duration:'5:02'},
+      {title:'Way Maker', artist:'Sinach', duration:'5:30'},
+      {title:'Ressuscita-me', artist:'Aline Barros', duration:'4:15'},
+      {title:'Nada Além do Sangue', artist:'Fernandinho', duration:'5:20'},
+      {title:'Lugar Secreto', artist:'Gabriela Rocha', duration:'4:50'},
+      {title:'Eu Navegarei', artist:'Anderson Freire', duration:'4:30'},
+      {title:'Tua Graça Me Basta', artist:'Diante do Trono', duration:'5:10'},
+      {title:'Quão Grande É o Meu Deus', artist:'Soraya Moraes', duration:'4:45'},
+      {title:'Deus Cuida de Mim', artist:'Bruna Karla', duration:'4:20'},
+    ]
+  },
+];
+
+let currentCat=0,currentIndex=0,isPlaying=false,isShuffle=false,isRepeat=false;
+let progressInterval=null,currentSeconds=0,totalSeconds=0;
+
+function parseDuration(s){const p=s.split(':');return parseInt(p[0])*60+parseInt(p[1]);}
+function formatTime(s){const m=Math.floor(s/60),sec=s%60;return m+':'+(sec<10?'0':'')+sec;}
+
+function buildCats(){
+  document.getElementById('catsRow').innerHTML=cats.map((c,i)=>`
+    <button class="cat-btn ${i===currentCat?'active':''}" onclick="selectCat(${i})"
+      style="${i===currentCat?'background:'+c.color+';color:#0a0a0a;border-color:transparent':''}">
+      <i class="ti ${c.icon}" aria-hidden="true" style="font-size:13px"></i>${c.label}
+    </button>`).join('');
+}
+
+function selectCat(i){
+  currentCat=i;currentIndex=0;isPlaying=false;
+  clearInterval(progressInterval);
+  document.getElementById('playIcon').className='ti ti-player-play';
+  document.getElementById('albumArt').classList.remove('spinning');
+  currentSeconds=0;
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('currentTime').textContent='0:00';
+  const c=cats[i];
+  document.getElementById('albumArt').style.background=c.bg;
+  document.getElementById('playBtn').style.background=c.color;
+  document.getElementById('progressFill').style.background=c.color;
+  document.getElementById('genrebadge').textContent=c.label.toUpperCase();
+  document.getElementById('genrebadge').style.borderColor=c.color+'55';
+  document.getElementById('genrebadge').style.color=c.color;
+  buildCats();updateNowPlaying();renderPlaylist();
+}
+
+function updateNowPlaying(){
+  const t=cats[currentCat].tracks[currentIndex];
+  document.getElementById('trackTitle').textContent=t.title;
+  document.getElementById('trackArtist').textContent=t.artist;
+  document.getElementById('totalTime').textContent=t.duration;
+  totalSeconds=parseDuration(t.duration);
+  currentSeconds=0;
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('currentTime').textContent='0:00';
+}
+
+function renderPlaylist(){
+  const tracks=cats[currentCat].tracks;
+  const c=cats[currentCat];
+  document.getElementById('plcnt').textContent=tracks.length+' músicas';
+  document.getElementById('plcnt').style.background=c.color+'22';
+  document.getElementById('plcnt').style.color=c.color;
+  document.getElementById('playlistBody').innerHTML=tracks.map((t,i)=>`
+    <div class="pli ${i===currentIndex?'active':''}" onclick="selectTrack(${i})">
+      <div class="tnum" style="${i===currentIndex?'color:'+c.color:''}">${i===currentIndex&&isPlaying?'<i class="ti ti-volume" style="font-size:12px;color:'+c.color+'"></i>':(i+1)}</div>
+      <div class="tmeta">
+        <div class="tn" style="${i===currentIndex?'color:'+c.color:''}">${t.title}</div>
+        <div class="ta">${t.artist}</div>
+      </div>
+      <div class="td">${t.duration}</div>
+    </div>`).join('');
+  const active=document.querySelector('.pli.active');
+  if(active)active.scrollIntoView({block:'nearest'});
+}
+
+function togglePlay(){
+  isPlaying=!isPlaying;
+  const icon=document.getElementById('playIcon');
+  const art=document.getElementById('albumArt');
+  if(isPlaying){icon.className='ti ti-player-pause';art.classList.add('spinning');startProgress();}
+  else{icon.className='ti ti-player-play';art.classList.remove('spinning');clearInterval(progressInterval);}
+  renderPlaylist();
+}
+
+function startProgress(){
+  clearInterval(progressInterval);
+  progressInterval=setInterval(()=>{
+    if(currentSeconds<totalSeconds){
+      currentSeconds++;
+      document.getElementById('progressFill').style.width=Math.round((currentSeconds/totalSeconds)*100)+'%';
+      document.getElementById('currentTime').textContent=formatTime(currentSeconds);
+    }else{
+      if(isRepeat){currentSeconds=0;startProgress();}
+      else nextTrack();
+    }
+  },1000);
+}
+
+function selectTrack(i){
+  currentIndex=i;updateNowPlaying();
+  isPlaying=true;
+  document.getElementById('playIcon').className='ti ti-player-pause';
+  document.getElementById('albumArt').classList.add('spinning');
+  startProgress();renderPlaylist();
+}
+
+function nextTrack(){
+  const tracks=cats[currentCat].tracks;
+  currentIndex=isShuffle?Math.floor(Math.random()*tracks.length):(currentIndex+1)%tracks.length;
+  updateNowPlaying();if(isPlaying)startProgress();renderPlaylist();
+}
+
+function prevTrack(){
+  const tracks=cats[currentCat].tracks;
+  currentIndex=(currentIndex-1+tracks.length)%tracks.length;
+  updateNowPlaying();if(isPlaying)startProgress();renderPlaylist();
+}
+
+function toggleShuffle(){
+  isShuffle=!isShuffle;
+  document.getElementById('shuffleBtn').style.color=isShuffle?cats[currentCat].color:'';
+}
+
+function toggleRepeat(){
+  isRepeat=!isRepeat;
+  document.getElementById('repeatBtn').style.color=isRepeat?cats[currentCat].color:'';
+}
+
+function sharePlayer(){
+  if(navigator.share){
+    navigator.share({title:'Meu Rádio 🎵',text:'Ouça minha playlist!',url:window.location.href});
+  } else {
+    navigator.clipboard.writeText(window.location.href).then(()=>alert('Link copiado!'));
+  }
+}
+
+function toggleFav(){
+  const icon=document.getElementById('favIcon');
+  const isFav=icon.className.includes('ti-heart-filled')||false;
+  icon.className=isFav?'ti ti-heart':'ti ti-heart-filled';
+}
+
+function showInfo(){
+  alert('🎵 Meu Rádio\nSua playlist com 8 categorias musicais.\n\nMPB/Pop • Sertanejo • Forró • Samba\nBrega • Global Hits • Moda Top • Cristã Hits');
+}
+
+selectCat(0);
+</script>
+</body>
+</html>
